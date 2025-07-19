@@ -56,6 +56,7 @@ fn main() {
         || target_os == "zkvm"
         || target_os == "rtems"
         || target_os == "nuttx"
+        || target_os == "blueos"
         || target_os == "cygwin"
         || target_os == "vexos"
 

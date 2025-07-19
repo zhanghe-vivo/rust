@@ -274,6 +274,7 @@ cfg_select! {
         target_os = "qnx",
         target_os = "vxworks",
         target_os = "l4re",
+        target_os = "blueos",
     ) => {
         pub use crate::sys::fs::common::Dir;
     }
@@ -415,6 +416,7 @@ struct dirent64_min {
         target_os = "nto",
         target_os = "qnx",
         target_os = "vita",
+        target_os = "blueos",
     )))]
     d_type: u8,
 }
@@ -571,6 +573,7 @@ impl FileAttr {
         target_os = "espidf",
         target_os = "horizon",
         target_os = "vita",
+        target_os = "blueos",
         target_os = "hurd",
         target_os = "rtems",
         target_os = "nuttx",
@@ -590,6 +593,7 @@ impl FileAttr {
         all(target_os = "vxworks", vxworks_lt_25_09),
         target_os = "espidf",
         target_os = "vita",
+        target_os = "blueos",
     ))]
     pub fn modified(&self) -> io::Result<SystemTime> {
         SystemTime::new(self.stat.st_mtime as i64, 0)
@@ -611,6 +615,7 @@ impl FileAttr {
         target_os = "espidf",
         target_os = "horizon",
         target_os = "vita",
+        target_os = "blueos",
         target_os = "hurd",
         target_os = "rtems",
         target_os = "nuttx",
@@ -630,6 +635,7 @@ impl FileAttr {
         all(target_os = "vxworks", vxworks_lt_25_09),
         target_os = "espidf",
         target_os = "vita",
+        target_os = "blueos",
     ))]
     pub fn accessed(&self) -> io::Result<SystemTime> {
         SystemTime::new(self.stat.st_atime as i64, 0)
@@ -660,6 +666,7 @@ impl FileAttr {
         target_os = "freebsd",
         target_os = "openbsd",
         target_os = "vita",
+        target_os = "blueos",
         target_vendor = "apple",
         target_os = "cygwin",
     )))]
@@ -683,7 +690,7 @@ impl FileAttr {
         ))
     }
 
-    #[cfg(target_os = "vita")]
+    #[cfg(any(target_os = "vita", target_os = "blueos"))]
     pub fn created(&self) -> io::Result<SystemTime> {
         SystemTime::new(self.stat.st_ctime as i64, 0)
     }
@@ -973,6 +980,7 @@ impl Iterator for ReadDir {
                         target_os = "nto",
                         target_os = "qnx",
                         target_os = "vita",
+                        target_os = "blueos",
                     )))]
                     d_type: (*entry_ptr).d_type as u8,
                 };
@@ -1015,6 +1023,7 @@ impl Drop for DirStream {
             target_os = "nto",
             target_os = "qnx",
             target_os = "vita",
+            target_os = "blueos",
             target_os = "espidf",
             target_os = "horizon",
             target_os = "vxworks",
@@ -1060,6 +1069,7 @@ impl DirEntry {
                 target_os = "vxworks",
                 target_os = "rtems",
                 target_os = "l4re",
+                target_os = "blueos",
             )) => {
                 let fd = cvt(unsafe { libc::dirfd(self.dir.dirp.0) })?;
 
@@ -1087,6 +1097,7 @@ impl DirEntry {
             target_os = "nto",
             target_os = "qnx",
             target_os = "vita",
+            target_os = "blueos",
         )))]
         match self.entry.d_type {
             libc::DT_CHR => return Ok(FileType { mode: libc::S_IFCHR }),
@@ -2085,6 +2096,7 @@ pub fn link(original: &CStr, link: &CStr) -> io::Result<()> {
             target_os = "vita",
             target_os = "l4re",
             target_env = "nto70",
+            target_os = "blueos",
         ) => {
             cvt(unsafe { libc::link(original.as_ptr(), link.as_ptr()) })?;
         }
@@ -2480,6 +2492,7 @@ pub use remove_dir_impl::remove_dir_all;
     target_os = "espidf",
     target_os = "horizon",
     target_os = "vita",
+    target_os = "blueos",
     target_os = "nto",
     target_os = "qnx",
     target_os = "vxworks",
@@ -2496,6 +2509,7 @@ mod remove_dir_impl {
     target_os = "espidf",
     target_os = "horizon",
     target_os = "vita",
+    target_os = "blueos",
     target_os = "nto",
     target_os = "qnx",
     target_os = "vxworks",

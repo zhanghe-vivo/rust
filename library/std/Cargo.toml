@@ -168,6 +168,8 @@ check-cfg = [
     'cfg(target_has_reliable_f128_math)',
     # Controlling which tests we run in Miri.
     'cfg(skip_unsupported_miri_tests)',
+    # #[cfg(bootstrap)] rtems
+    'cfg(target_os, values("rtems", "blueos"))',
 ]
 
 [lints.cargo]
