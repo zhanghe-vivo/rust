@@ -1,0 +1,102 @@
+# Includes one of the default files in src/bootstrap/defaults
+change-id = 133207
+[build]
+docs = false
+extended = true
+optimized-compiler-builtins = true
+tools = [
+    "cargo",
+    "clippy",
+    "rustfmt",
+    "rust-analyzer",
+    "rust-analyzer-proc-macro-srv",
+    "analysis",
+    "src",
+    "wasm-component-ld",
+    "miri", "cargo-miri" # for dev/nightly channels
+]
+build = "x86_64-unknown-linux-gnu"
+host = ["x86_64-unknown-linux-gnu"]
+target = [
+    "x86_64-unknown-linux-gnu",
+    "thumbv8m.main-none-eabi",
+    "thumbv7m-vivo-blueos-newlibeabi",
+    "thumbv8m.main-vivo-blueos-newlibeabihf",
+    "aarch64-vivo-blueos-newlib",
+    "riscv64-vivo-blueos",
+    "riscv32-vivo-blueos",
+    "riscv32imc-vivo-blueos"
+    ]
+
+[target."x86_64-unknown-linux-gnu"]
+profiler = true
+
+[target."thumbv8m.main-none-eabi"]
+cc = "arm-none-eabi-gcc"
+cxx = "arm-none-eabi-g++"
+linker = "arm-none-eabi-gcc"
+ar = "arm-none-eabi-ar"
+ranlib = "arm-none-eabi-ranlib"
+profiler = true
+
+
+[target."thumbv8m.main-vivo-blueos-newlibeabihf"]
+cc = "arm-none-eabi-gcc"
+cxx = "arm-none-eabi-g++"
+linker = "arm-none-eabi-gcc"
+ar = "arm-none-eabi-ar"
+ranlib = "arm-none-eabi-ranlib"
+
+[target.thumbv7m-vivo-blueos-newlibeabi]
+cc = "arm-none-eabi-gcc"
+cxx = "arm-none-eabi-g++"
+linker = "arm-none-eabi-gcc"
+ar = "arm-none-eabi-ar"
+ranlib = "arm-none-eabi-ranlib"
+
+[target."aarch64-vivo-blueos-newlib"]
+cc = "aarch64-none-elf-gcc"
+cxx = "aarch64-none-elf-g++"
+linker = "aarch64-none-elf-gcc"
+ar = "aarch64-none-elf-ar"
+ranlib = "aarch64-none-elf-ranlib"
+
+[target."riscv64-vivo-blueos"]
+cc = "clang"
+cxx = "clang++"
+linker = "clang"
+ar = "llvm-ar"
+ranlib = "llvm-ranlib"
+
+[target."riscv32-vivo-blueos"]
+cc = "clang"
+cxx = "clang++"
+linker = "clang"
+ar = "llvm-ar"
+ranlib = "llvm-ranlib"
+
+[target."riscv32imc-vivo-blueos"]
+cc = "clang"
+cxx = "clang++"
+linker = "clang"
+ar = "llvm-ar"
+ranlib = "llvm-ranlib"
+
+[llvm]
+clang = true
+download-ci-llvm = false
+
+[rust]
+#debug = true
+#debuginfo-level = 1
+#debuginfo-level-rustc = 1
+download-rustc = false
+
+# Build the llvm-bitcode-linker
+llvm-bitcode-linker = true
+# Debuginfo level for the standard library.
+#debuginfo-level-std = 1
+#debuginfo-level-tools = 1
+[dist]
+compression-formats = ["xz"]
+vendor = false
