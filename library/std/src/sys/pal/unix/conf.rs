@@ -3,7 +3,7 @@ mod tests;
 
 #[cfg(not(target_os = "espidf"))]
 pub fn page_size() -> usize {
-    unsafe { libc::sysconf(libc::_SC_PAGESIZE) as usize }
+    unsafe { libc::sysconf(libc::_SC_PAGE_SIZE) as usize }
 }
 
 /// Returns the value for [`confstr(key, ...)`][posix_confstr]. Currently only

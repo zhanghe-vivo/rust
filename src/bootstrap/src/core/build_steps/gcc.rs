@@ -327,7 +327,10 @@ fn build_gcc(metadata: &Meta, builder: &Builder<'_>, target_pair: GccTargetPair)
         .arg("--disable-multilib")
         .arg("--with-bugurl=https://github.com/rust-lang/gcc/")
         .arg(format!("--prefix={}", install_dir.display()));
-
+    // for aarch64-vivo-blueos-newlib target , bootstrap in src
+    if target_pair.target == "aarch64-vivo-blueos-newlib" {
+        configure_cmd.arg("--target=aarch64-none-elf").arg("--with-sysroot=/home/zhanghe2osc/tools/arm-gnu-toolchain-14.3.rel1-x86_64-aarch64-none-elf/aarch64-none-elf");
+    }
     let cc = builder.build.cc(host).display().to_string();
     let cc = builder
         .build
@@ -357,7 +360,15 @@ fn build_gcc(metadata: &Meta, builder: &Builder<'_>, target_pair: GccTargetPair)
         .arg("--silent")
         .arg(format!("-j{}", builder.jobs()))
         .run_capture_stdout(builder);
-    command("make").current_dir(out_dir).arg("--silent").arg("install").run_capture_stdout(builder);
+    // GCC's `make install` honors DESTDIR, which conflicts with bootstrap's
+    // libgccjit lookup (we want a stable install prefix inside the build tree
+    // regardless of the outer `x install` DESTDIR).
+    command("make")
+        .current_dir(out_dir)
+        .arg("--silent")
+        .arg("install")
+        .env_remove("DESTDIR")
+        .run_capture_stdout(builder);
 }
 
 /// Configures a Cargo invocation so that it can build the GCC codegen backend.

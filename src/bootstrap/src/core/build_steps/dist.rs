@@ -581,6 +581,84 @@ impl Step for Rustc {
             // component for now.
             maybe_install_llvm_runtime(builder, target, image);
 
+            // Copy libgccjit dylibs (and their symlinks) into the rustc component when the
+            // GCC backend is enabled. This ensures installed toolchains have libgccjit available
+            // without requiring manual copying into the sysroot.
+            if builder
+                .config
+                .enabled_codegen_backends(target)
+                .iter()
+                .any(|backend| *backend == CodegenBackendKind::Gcc)
+            {
+                let cg_dir = builder.sysroot_codegen_backends(target_compiler);
+                let cg_lib_dir = cg_dir.join("lib");
+                if cg_lib_dir.exists() {
+                    for target_dir in builder.read_dir(&cg_lib_dir) {
+                        if !target_dir.path().is_dir() {
+                            continue;
+                        }
+                        for lib_entry in builder.read_dir(&target_dir.path()) {
+                            let file_name = lib_entry.file_name();
+                            let is_libgccjit = file_name
+                                .to_str()
+                                .map(|name| name.contains("libgccjit"))
+                                .unwrap_or(false);
+                            if !is_libgccjit {
+                                continue;
+                            }
+
+                            let rel = Path::new("lib")
+                                .join("rustlib")
+                                .join(target)
+                                .join("codegen-backends")
+                                .join("lib")
+                                .join(target_dir.file_name())
+                                .join(file_name);
+                            if let Some(parent) = image.join(&rel).parent() {
+                                t!(fs::create_dir_all(parent));
+                            }
+                            builder.copy_link(
+                                &lib_entry.path(),
+                                &image.join(rel),
+                                FileType::NativeLibrary,
+                            );
+                        }
+                    }
+                }
+
+                // Also install the GCC codegen backend dylib itself so rustc can find it via
+                // `-Zcodegen-backend=gcc` in the installed sysroot.
+                if cg_dir.exists() {
+                    for backend_entry in builder.read_dir(&cg_dir) {
+                        if !is_dylib(&backend_entry.path()) {
+                            continue;
+                        }
+                        let file_name = backend_entry.file_name();
+                        let is_gcc_backend = file_name
+                            .to_str()
+                            .map(|name| name.contains("rustc_codegen_gcc"))
+                            .unwrap_or(false);
+                        if !is_gcc_backend {
+                            continue;
+                        }
+
+                        let rel = Path::new("lib")
+                            .join("rustlib")
+                            .join(target)
+                            .join("codegen-backends")
+                            .join(file_name);
+                        if let Some(parent) = image.join(&rel).parent() {
+                            t!(fs::create_dir_all(parent));
+                        }
+                        builder.copy_link(
+                            &backend_entry.path(),
+                            &image.join(rel),
+                            FileType::NativeLibrary,
+                        );
+                    }
+                }
+            }
+
             let dst_dir = image.join("lib/rustlib").join(target).join("bin");
             t!(fs::create_dir_all(&dst_dir));
 
@@ -647,9 +725,13 @@ impl Step for Rustc {
             generate_target_spec_json_schema(builder, image);
 
             // HTML copyright files
-            let file_list = builder.ensure(super::run::GenerateCopyright);
-            for file in file_list {
-                builder.install(&file, &image.join("share/doc/rust"), FileType::Regular);
+            if builder.config.vendor || builder.config.dist_vendor {
+                let file_list = builder.ensure(super::run::GenerateCopyright);
+                for file in file_list {
+                    builder.install(&file, &image.join("share/doc/rust"), FileType::Regular);
+                }
+            } else {
+                builder.info("skipping HTML copyright generation without vendoring");
             }
 
             // README

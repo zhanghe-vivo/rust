@@ -31,6 +31,7 @@ use libc::fstatat64;
     target_os = "redox",
     target_os = "solaris",
     target_os = "vita",
+    target_os = "blueos",
     target_os = "wasi",
     all(target_os = "linux", target_env = "musl"),
 ))]
@@ -48,6 +49,7 @@ use libc::readdir as readdir64;
     target_os = "redox",
     target_os = "solaris",
     target_os = "vita",
+    target_os = "blueos",
     target_os = "wasi",
 )))]
 use libc::readdir_r as readdir64_r;
@@ -403,6 +405,7 @@ fn get_path_from_fd(fd: c_int) -> Option<PathBuf> {
 
 #[cfg(any(
     target_os = "aix",
+    target_os = "blueos",
     target_os = "android",
     target_os = "freebsd",
     target_os = "fuchsia",
@@ -429,6 +432,7 @@ pub struct DirEntry {
 // `entry` field in `DirEntry` helps reduce the `cfg` boilerplate elsewhere.
 #[cfg(any(
     target_os = "aix",
+    target_os = "blueos",
     target_os = "android",
     target_os = "freebsd",
     target_os = "fuchsia",
@@ -449,12 +453,14 @@ struct dirent64_min {
         target_os = "aix",
         target_os = "nto",
         target_os = "vita",
+        target_os = "blueos",
     )))]
     d_type: u8,
 }
 
 #[cfg(not(any(
     target_os = "aix",
+    target_os = "blueos",
     target_os = "android",
     target_os = "freebsd",
     target_os = "fuchsia",
@@ -618,6 +624,7 @@ impl FileAttr {
         target_os = "espidf",
         target_os = "horizon",
         target_os = "vita",
+        target_os = "blueos",
         target_os = "hurd",
         target_os = "rtems",
         target_os = "nuttx",
@@ -637,6 +644,7 @@ impl FileAttr {
         all(target_os = "vxworks", vxworks_lt_25_09),
         target_os = "espidf",
         target_os = "vita",
+        target_os = "blueos",
         target_os = "rtems",
     ))]
     pub fn modified(&self) -> io::Result<SystemTime> {
@@ -658,6 +666,7 @@ impl FileAttr {
         target_os = "espidf",
         target_os = "horizon",
         target_os = "vita",
+        target_os = "blueos",
         target_os = "hurd",
         target_os = "rtems",
         target_os = "nuttx",
@@ -677,6 +686,7 @@ impl FileAttr {
         all(target_os = "vxworks", vxworks_lt_25_09),
         target_os = "espidf",
         target_os = "vita",
+        target_os = "blueos",
         target_os = "rtems"
     ))]
     pub fn accessed(&self) -> io::Result<SystemTime> {
@@ -707,6 +717,7 @@ impl FileAttr {
         target_os = "freebsd",
         target_os = "openbsd",
         target_os = "vita",
+        target_os = "blueos",
         target_vendor = "apple",
         target_os = "cygwin",
     )))]
@@ -730,7 +741,7 @@ impl FileAttr {
         ))
     }
 
-    #[cfg(target_os = "vita")]
+    #[cfg(any(target_os = "vita", target_os = "blueos"))]
     pub fn created(&self) -> io::Result<SystemTime> {
         SystemTime::new(self.stat.st_ctime as i64, 0)
     }
@@ -847,6 +858,7 @@ impl Iterator for ReadDir {
 
     #[cfg(any(
         target_os = "aix",
+        target_os = "blueos",
         target_os = "android",
         target_os = "freebsd",
         target_os = "fuchsia",
@@ -927,6 +939,7 @@ impl Iterator for ReadDir {
                         target_os = "illumos",
                         target_os = "aix",
                         target_os = "nto",
+                        target_os = "blueos",
                     )))]
                     d_type: (*entry_ptr).d_type as u8,
                 };
@@ -945,6 +958,7 @@ impl Iterator for ReadDir {
 
     #[cfg(not(any(
         target_os = "aix",
+        target_os = "blueos",
         target_os = "android",
         target_os = "freebsd",
         target_os = "fuchsia",
@@ -1016,6 +1030,7 @@ impl Drop for DirStream {
             target_os = "redox",
             target_os = "nto",
             target_os = "vita",
+            target_os = "blueos",
             target_os = "hurd",
             target_os = "espidf",
             target_os = "horizon",
@@ -1104,6 +1119,7 @@ impl DirEntry {
         target_os = "aix",
         target_os = "nto",
         target_os = "vita",
+        target_os = "blueos",
     ))]
     pub fn file_type(&self) -> io::Result<FileType> {
         self.metadata().map(|m| m.file_type())
@@ -1117,6 +1133,7 @@ impl DirEntry {
         target_os = "aix",
         target_os = "nto",
         target_os = "vita",
+        target_os = "blueos",
     )))]
     pub fn file_type(&self) -> io::Result<FileType> {
         match self.entry.d_type {
@@ -1132,25 +1149,26 @@ impl DirEntry {
     }
 
     #[cfg(any(
-        target_os = "aix",
-        target_os = "android",
-        target_os = "cygwin",
-        target_os = "emscripten",
-        target_os = "espidf",
-        target_os = "freebsd",
-        target_os = "fuchsia",
-        target_os = "haiku",
-        target_os = "horizon",
-        target_os = "hurd",
-        target_os = "illumos",
-        target_os = "l4re",
         target_os = "linux",
-        target_os = "nto",
-        target_os = "redox",
-        target_os = "rtems",
+        target_os = "emscripten",
+        target_os = "android",
         target_os = "solaris",
-        target_os = "vita",
+        target_os = "illumos",
+        target_os = "haiku",
+        target_os = "l4re",
+        target_os = "fuchsia",
+        target_os = "redox",
         target_os = "vxworks",
+        target_os = "espidf",
+        target_os = "horizon",
+        target_os = "vita",
+        target_os = "blueos",
+        target_os = "aix",
+        target_os = "cygwin",
+        target_os = "freebsd",
+        target_os = "hurd",
+        target_os = "nto",
+        target_os = "rtems",
         target_os = "wasi",
         target_vendor = "apple",
     ))]
@@ -1206,6 +1224,7 @@ impl DirEntry {
         target_os = "aix",
         target_os = "nto",
         target_os = "vita",
+        target_os = "blueos",
         target_os = "hurd",
         target_os = "wasi",
     )))]
@@ -1223,6 +1242,7 @@ impl DirEntry {
         target_os = "aix",
         target_os = "nto",
         target_os = "vita",
+        target_os = "blueos",
         target_os = "hurd",
         target_os = "wasi",
     ))]
@@ -2404,6 +2424,7 @@ pub use remove_dir_impl::remove_dir_all;
     target_os = "espidf",
     target_os = "horizon",
     target_os = "vita",
+    target_os = "blueos",
     target_os = "nto",
     target_os = "vxworks",
     miri
@@ -2418,6 +2439,7 @@ mod remove_dir_impl {
     target_os = "espidf",
     target_os = "horizon",
     target_os = "vita",
+    target_os = "blueos",
     target_os = "nto",
     target_os = "vxworks",
     miri

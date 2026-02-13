@@ -1641,6 +1641,20 @@ impl GccDylibSet {
             let dst = cg_sysroot.join(libgccjit_path_relative_to_cg_dir(target_pair, libgccjit));
             t!(std::fs::create_dir_all(dst.parent().unwrap()));
             builder.copy_link(&libgccjit_path, &dst, FileType::NativeLibrary);
+
+            // Some targets use a custom Rust triple but a different GCC/LLVM triple for toolchains.
+            // To avoid manual copying of libgccjit, install aliases for known mappings.
+            if target_pair.target() == "aarch64-vivo-blueos-newlib" {
+                let target_filename = libgccjit.libgccjit().file_name().unwrap().to_str().unwrap();
+                for alias in ["aarch64-unknown-none", "aarch64-none-elf"] {
+                    let alias_dst = cg_sysroot
+                        .join(Path::new("lib"))
+                        .join(alias)
+                        .join(target_filename);
+                    t!(std::fs::create_dir_all(alias_dst.parent().unwrap()));
+                    builder.copy_link(&libgccjit_path, &alias_dst, FileType::NativeLibrary);
+                }
+            }
         }
     }
 }
