@@ -88,6 +88,6 @@ rustc-std-workspace-std = { path = 'rustc-std-workspace-std' }
 # See comments in `library/windows-sys/Cargo.toml` for why this is patched
 windows-sys = { path = 'windows-sys' }
 
-# Use vivoblueos forks for BlueOS support
-libc = { git = "https://github.com/vivoblueos/libc", branch = "blueos-dev", version = "=0.2.183" }
-cc = { git = "https://github.com/vivoblueos/cc-rs", branch = "blueos-dev", version = "=1.2.28" }
+# Use zhanghe-vivo forks for BlueOS support
+libc = { git = "https://github.com/zhanghe-vivo/libc", branch = "blueos-dev-1.102" }
+cc = { git = "https://github.com/zhanghe-vivo/cc-rs", branch = "blueos-dev-1.102" }
