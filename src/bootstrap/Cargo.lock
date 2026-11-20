@@ -368,7 +368,7 @@ checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 [[package]]
 name = "libc"
 version = "0.2.183"
-source = "git+https://github.com/vivoblueos/libc?branch=blueos-dev#8988fe399c74c6039b25fc1c4d6c53d0bc4a8226"
+source = "git+https://github.com/vivoblueos/libc?branch=blueos-dev#8988fe399c745d166551a6db5bc985be7fa5c389"
 
 [[package]]
 name = "libredox"
