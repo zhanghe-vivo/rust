@@ -97,7 +97,7 @@ dependencies = [
 [[package]]
 name = "cc"
 version = "1.2.62"
-source = "git+https://github.com/zhanghe-vivo/cc-rs?branch=blueos-dev-1.102#d42cfbe563b1097bb2c9b1bfc6d8dc7acff3aede"
+source = "git+https://github.com/zhanghe-vivo/cc-rs?branch=blueos-dev-1.102#75ec3a81cf847ffd0ab3c6538f15bfe03cd7927c"
 dependencies = [
  "find-msvc-tools",
  "shlex",

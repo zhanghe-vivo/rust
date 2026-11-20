@@ -15,6 +15,10 @@ fs_extra = "1"
 camino = "1"
 tar = "0.4.45"
 xz = { version = "0.1", package = "xz2" }
+# Pin libc so `cargo vendor` (which syncs this workspace together with the
+# BlueOS-patched `library`/`bootstrap` workspaces, whose libc comes from a git
+# fork at 0.2.191) does not resolve a duplicate `libc v0.2.191` from crates-io.
+libc = "=0.2.190"
 serde_json = "1"
 glob = "0.3"
 tempfile = "3.5"

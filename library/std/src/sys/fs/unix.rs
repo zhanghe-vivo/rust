@@ -818,6 +818,7 @@ impl ReadDir {
                 target_os = "vxworks",
                 target_os = "rtems",
                 target_os = "l4re",
+                target_os = "blueos",
             ) => Dir::open(&self.inner.root, &options),
             // Use `dirfd` where possible.
             _ => {

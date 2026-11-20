@@ -112,6 +112,8 @@ mod c_char_definition {
             not(windows),
             not(target_vendor = "apple"),
             not(target_os = "vita"),
+            // BlueOS compiles C code with `-fsigned-char`, so c_char is i8.
+            not(target_os = "blueos"),
             any(
                 target_arch = "aarch64",
                 target_arch = "arm",

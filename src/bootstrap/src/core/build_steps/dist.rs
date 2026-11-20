@@ -2739,6 +2739,11 @@ impl CommandLineStep for LlvmTools {
                     eprintln!("{} does not exist; skipping copy", exe.display());
                     continue;
                 }
+                // On older LLVM versions, llubi isn't in the default tools. Remove this
+                // code when LLVM 23 is the minimum version.
+                if !exe.exists() && tool == "llubi" {
+                    continue;
+                }
 
                 tarball.add_file(&exe, &dst_bindir, FileType::Executable);
             }
