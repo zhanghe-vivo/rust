@@ -43,7 +43,7 @@ checksum = "5c6cb57a04249c6480766f7f7cef5467412af1490f8d1e243141daddada3264f"
 [[package]]
 name = "cc"
 version = "1.2.28"
-source = "git+https://github.com/vivoblueos/cc-rs?branch=blueos-dev#b6a15a8a84865be3349f6fbd0f6a09a04a3d0b56"
+source = "git+https://github.com/vivoblueos/cc-rs?branch=blueos-dev#384adcf6f5e4f947dc436f655c97836615b8989f"
 dependencies = [
  "shlex",
 ]
