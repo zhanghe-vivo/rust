@@ -374,11 +374,31 @@ pub(crate) fn run_tests(
         }
         doctests.sort_by(|(_, a), (_, b)| a.name.cmp(&b.name));
 
+        // Even though these tests are compiled as one merged bundle, persist each
+        // individual test's source as well, so that every reported test case has a
+        // matching file on disk.
+        if let Some(ref dir) = rustdoc_options.persist_doctest_sources {
+            for (doctest, scraped_test) in &doctests {
+                let (wrapped, _) = doctest.generate_unique_doctest(
+                    &scraped_test.text,
+                    scraped_test.langstr.test_harness,
+                    &opts,
+                    Some(&opts.crate_name),
+                );
+                let file_name = match &doctest.test_id {
+                    Some(test_id) => format!("{test_id}.rs"),
+                    None => format!("doctest_{}.rs", scraped_test.line),
+                };
+                persist_doctest_source(dir, &file_name, &wrapped.to_string());
+            }
+        }
+
+        let merged_name = format!("merged_doctest_{edition}_{global_crate_attrs_hash}");
         let mut tests_runner = runner::DocTestRunner::new();
 
         let rustdoc_test_options = IndividualTestOptions::new(
             rustdoc_options,
-            &Some(format!("merged_doctest_{edition}_{global_crate_attrs_hash}")),
+            &Some(merged_name.clone()),
             PathBuf::from(format!("doctest_{edition}_{global_crate_attrs_hash}.rs")),
         );
 
@@ -391,6 +411,7 @@ pub(crate) fn run_tests(
             &opts,
             &test_args,
             rustdoc_options,
+            &merged_name,
         );
         times.add_compilation_time(duration);
         if let Ok(success) = ret {
@@ -1180,6 +1201,20 @@ fn generate_test_desc_and_fn(
     }
 }
 
+/// Persist the generated doctest source file into the directory requested with
+/// `--persist-doctest-sources`. A failure to write is only a warning, since the
+/// source dump is a debugging aid and must not change the test outcome.
+pub(crate) fn persist_doctest_source(dir: &Path, file_name: &str, source: &str) {
+    if let Err(err) = std::fs::create_dir_all(dir) {
+        eprintln!("warning: couldn't create doctest source directory {}: {err}", dir.display());
+        return;
+    }
+    let path = dir.join(file_name);
+    if let Err(err) = std::fs::write(&path, source) {
+        eprintln!("warning: couldn't write doctest source file {}: {err}", path.display());
+    }
+}
+
 fn doctest_run_fn(
     test_opts: IndividualTestOptions,
     global_opts: &GlobalTestOptions,
@@ -1197,6 +1232,13 @@ fn doctest_run_fn(
         &global_opts,
         Some(&global_opts.crate_name),
     );
+    if let Some(ref dir) = rustdoc_options.persist_doctest_sources {
+        let file_name = match &doctest.test_id {
+            Some(test_id) => format!("{test_id}.rs"),
+            None => format!("doctest_{}.rs", scraped_test.line),
+        };
+        persist_doctest_source(dir, &file_name, &wrapped.to_string());
+    }
     let runnable_test = RunnableDocTest {
         full_test_code: wrapped.to_string(),
         full_test_line_offset,

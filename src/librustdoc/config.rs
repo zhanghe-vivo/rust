@@ -119,6 +119,9 @@ pub(crate) struct Options {
     /// Optional path to persist the doctest executables to, defaults to a
     /// temporary directory if not set.
     pub(crate) persist_doctests: Option<PathBuf>,
+    /// Optional path to persist the generated doctest source files to. Applies
+    /// to both standalone and merged doctests.
+    pub(crate) persist_doctest_sources: Option<PathBuf>,
     /// Whether to merge
     pub(crate) merge_doctests: MergeDoctests,
     /// Runtool to run doctests with
@@ -208,6 +211,7 @@ impl fmt::Debug for Options {
             .field("test_args", &self.test_args)
             .field("test_run_directory", &self.test_run_directory)
             .field("persist_doctests", &self.persist_doctests)
+            .field("persist_doctest_sources", &self.persist_doctest_sources)
             .field("show_coverage", &self.show_coverage)
             .field("crate_version", &self.crate_version)
             .field("test_runtool", &self.test_runtool)
@@ -859,6 +863,8 @@ impl Options {
         let static_root_path = matches.opt_str("static-root-path");
         let test_run_directory = matches.opt_str("test-run-directory").map(PathBuf::from);
         let persist_doctests = matches.opt_str("persist-doctests").map(PathBuf::from);
+        let persist_doctest_sources =
+            matches.opt_str("persist-doctest-sources").map(PathBuf::from);
         let test_builder = matches.opt_str("test-builder").map(PathBuf::from);
         let codegen_options_strs = matches.opt_strs("C");
         let unstable_opts_strs = matches.opt_strs("Z");
@@ -933,6 +939,7 @@ impl Options {
             crate_version,
             test_run_directory,
             persist_doctests,
+            persist_doctest_sources,
             merge_doctests,
             test_runtool,
             test_runtool_args,

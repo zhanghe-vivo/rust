@@ -497,6 +497,15 @@ fn opts() -> Vec<RustcOptGroup> {
         ),
         opt(
             Unstable,
+            Opt,
+            "",
+            "persist-doctest-sources",
+            "Directory to persist the generated doctest source files into. \
+             Applies to both standalone and merged doctests",
+            "PATH",
+        ),
+        opt(
+            Unstable,
             FlagMulti,
             "",
             "coverage",

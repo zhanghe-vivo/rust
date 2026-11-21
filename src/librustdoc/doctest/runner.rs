@@ -7,7 +7,7 @@ use rustc_span::edition::Edition;
 
 use crate::doctest::{
     DocTestBuilder, GlobalTestOptions, IndividualTestOptions, RunnableDocTest, RustdocOptions,
-    ScrapedDocTest, TestFailure, UnusedExterns, run_test,
+    ScrapedDocTest, TestFailure, UnusedExterns, persist_doctest_source, run_test,
 };
 use crate::html::markdown::{Ignore, LangString};
 
@@ -81,6 +81,7 @@ impl DocTestRunner {
         opts: &GlobalTestOptions,
         test_args: &[String],
         rustdoc_options: &RustdocOptions,
+        merged_name: &str,
     ) -> (Duration, Result<bool, ()>) {
         let mut runner_code = "\
 #![allow(unused_extern_crates)]
@@ -195,6 +196,11 @@ test::test_main(test_args, tests)
             ids = self.ids,
         )
         .expect("failed to generate test code");
+        if let Some(ref dir) = rustdoc_options.persist_doctest_sources {
+            let bundle_source = format!("{code_prefix}{code}", code = self.output);
+            persist_doctest_source(dir, &format!("{merged_name}_bundle.rs"), &bundle_source);
+            persist_doctest_source(dir, &format!("{merged_name}_runner.rs"), &runner_code);
+        }
         let runnable_test = RunnableDocTest {
             full_test_code: format!("{code_prefix}{code}", code = self.output),
             full_test_line_offset: 0,
